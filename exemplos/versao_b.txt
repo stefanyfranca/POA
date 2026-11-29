@@ -1,0 +1,4 @@
+def calcular_total(valor, desconto):
+    taxa = 0.1
+    total = valor + taxa
+    return total - desconto

@@ -1,0 +1,12 @@
+# Arquivo de Solicitacoes de Pipelines CI/CD
+# Formato: id;nome_dev;HH:MM;HH:MM
+1;Alice (Auth Service);08:00;09:30
+2;Bob (Payment Gateway);08:30;10:00
+3;Carlos (Notification API);09:30;11:00
+4;Daniela (Search Engine);10:00;11:40
+5;Eduardo (Frontend Web);10:30;12:00
+6;Fernanda (Mobile App);12:30;14:00
+7;Gabriel (Analytics ETL);13:00;14:30
+8;Helena (Recommendation);14:00;15:30
+9;Igor (Security Audit);15:00;16:30
+10;Julia (Database Migrations);16:00;17:00

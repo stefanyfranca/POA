@@ -1,0 +1,12 @@
+# Arquivo de Solicitacoes de Pipelines CI/CD
+# Formato: id;nome_dev;HH:MM;HH:MM
+1;a (teste);08:00;09:30
+2;b (teste);08:30;10:00
+3;c (teste);09:30;11:00
+4;d (teste);10:00;11:40
+5;e (teste);10:30;12:00
+6;f (teste);12:30;14:00
+7;g (teste);13:00;14:30
+8;h (teste);14:00;15:30
+9;i (teste);15:00;16:30
+10;j (teste);16:00;17:00
