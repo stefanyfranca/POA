@@ -12,17 +12,12 @@
 #include "../include/menu.h"
 #include "../include/diff.h"
 #include "../include/pipeline.h"
-
-#define ANSI_VERMELHO "\033[31m"
-#define ANSI_VERDE    "\033[32m"
-#define ANSI_CIANO    "\033[36m"
-#define ANSI_AMARELO  "\033[33m"
-#define ANSI_RESET    "\033[0m"
-#define ANSI_NEGRITO  "\033[1m"
+#include "../include/cores.h"
 
 void configurar_console(void) {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
     HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
     if (hOut != INVALID_HANDLE_VALUE) {
         DWORD dwMode = 0;
@@ -41,22 +36,24 @@ static void limpar_buffer(void) {
 
 static void pausar(void) {
     if (feof(stdin)) return;
-    printf(ANSI_AMARELO "\nPressione [ENTER] para continuar..." ANSI_RESET);
+    printf(ANSI_ROSA_CLARO "\n  Pressione [ENTER] para continuar..." ANSI_RESET);
     limpar_buffer();
 }
 
 void fluxo_diff(void) {
     int opcao = 0;
 
-    printf("\n" ANSI_CIANO ANSI_NEGRITO "--- DIFF DE CODIGO (LCS) ---" ANSI_RESET "\n");
-    printf("1. Escrever no terminal\n");
-    printf("2. Carregar arquivo existente (.txt)\n");
-    printf("0. Voltar ao menu principal\n");
-    printf("Escolha uma opcao: ");
+    printf("\n  " ANSI_ROSA_FORTE ANSI_NEGRITO "DIFF DE CODIGO (LCS)" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  " ANSI_ROSA "[1]" ANSI_RESET " Escrever no terminal\n");
+    printf("  " ANSI_ROSA "[2]" ANSI_RESET " Carregar arquivo existente\n");
+    printf("  " ANSI_CINZA "[0]" ANSI_RESET " Voltar ao menu principal\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  Opcao > ");
 
     if (scanf("%d", &opcao) != 1) {
         limpar_buffer();
-        printf(ANSI_VERMELHO "Opcao invalida!\n" ANSI_RESET);
+        printf(ANSI_VERMELHO "  Opcao invalida!\n" ANSI_RESET);
         return;
     }
     limpar_buffer();
@@ -68,19 +65,19 @@ void fluxo_diff(void) {
     int m = 0, n = 0;
 
     if (opcao == 1) {
-        printf("\nQuantas linhas tem a Versao A? ");
+        printf("\n  Quantas linhas tem a Versao A? ");
         if (scanf("%d", &m) != 1 || m <= 0) {
             limpar_buffer();
-            printf("Quantidade invalida.\n");
+            printf(ANSI_VERMELHO "  Quantidade invalida.\n" ANSI_RESET);
             return;
         }
         limpar_buffer();
 
         linhasA = (char **)malloc(m * sizeof(char *));
         char buffer[1024];
-        printf("Digite as %d linhas da Versao A:\n", m);
+        printf("  Digite as %d linhas da Versao A:\n", m);
         for (int i = 0; i < m; i++) {
-            printf("A[%d]: ", i + 1);
+            printf("  " ANSI_CINZA "A[%d]: " ANSI_RESET, i + 1);
             if (fgets(buffer, sizeof(buffer), stdin)) {
                 buffer[strcspn(buffer, "\r\n")] = '\0';
                 linhasA[i] = (char *)malloc((strlen(buffer) + 1) * sizeof(char));
@@ -90,19 +87,19 @@ void fluxo_diff(void) {
             }
         }
 
-        printf("\nQuantas linhas tem a Versao B? ");
+        printf("\n  Quantas linhas tem a Versao B? ");
         if (scanf("%d", &n) != 1 || n <= 0) {
             limpar_buffer();
             liberar_linhas(linhasA, m);
-            printf("Quantidade invalida.\n");
+            printf(ANSI_VERMELHO "  Quantidade invalida.\n" ANSI_RESET);
             return;
         }
         limpar_buffer();
 
         linhasB = (char **)malloc(n * sizeof(char *));
-        printf("Digite as %d linhas da Versao B:\n", n);
+        printf("  Digite as %d linhas da Versao B:\n", n);
         for (int i = 0; i < n; i++) {
-            printf("B[%d]: ", i + 1);
+            printf("  " ANSI_CINZA "B[%d]: " ANSI_RESET, i + 1);
             if (fgets(buffer, sizeof(buffer), stdin)) {
                 buffer[strcspn(buffer, "\r\n")] = '\0';
                 linhasB[i] = (char *)malloc((strlen(buffer) + 1) * sizeof(char));
@@ -115,12 +112,12 @@ void fluxo_diff(void) {
         char caminhoA[260];
         char caminhoB[260];
 
-        printf("Caminho do arquivo da Versao A [Enter = exemplos/versao_a.txt]: ");
+        printf("\n  Arquivo Versao A " ANSI_CINZA "[Enter = exemplos/versao_a.txt]" ANSI_RESET ": ");
         if (!fgets(caminhoA, sizeof(caminhoA), stdin)) return;
         caminhoA[strcspn(caminhoA, "\r\n")] = '\0';
         if (strlen(caminhoA) == 0) strcpy(caminhoA, "exemplos/versao_a.txt");
 
-        printf("Caminho do arquivo da Versao B [Enter = exemplos/versao_b.txt]: ");
+        printf("  Arquivo Versao B " ANSI_CINZA "[Enter = exemplos/versao_b.txt]" ANSI_RESET ": ");
         if (!fgets(caminhoB, sizeof(caminhoB), stdin)) return;
         caminhoB[strcspn(caminhoB, "\r\n")] = '\0';
         if (strlen(caminhoB) == 0) strcpy(caminhoB, "exemplos/versao_b.txt");
@@ -129,25 +126,26 @@ void fluxo_diff(void) {
         linhasB = carregar_linhas_de_arquivo(caminhoB, &n);
 
         if (!linhasA || !linhasB || m == 0 || n == 0) {
-            printf(ANSI_VERMELHO "Erro: Nao foi possivel abrir os arquivos especificados ('%s' e '%s').\n" ANSI_RESET, caminhoA, caminhoB);
+            printf(ANSI_VERMELHO "\n  Erro: Nao foi possivel abrir os arquivos ('%s' e '%s').\n" ANSI_RESET, caminhoA, caminhoB);
             if (linhasA) liberar_linhas(linhasA, m);
             if (linhasB) liberar_linhas(linhasB, n);
             pausar();
             return;
         }
-        printf(ANSI_VERDE "[OK] Arquivos carregados (Versao A: %d linhas, Versao B: %d linhas).\n" ANSI_RESET, m, n);
+        printf(ANSI_ROSA "\n  [OK] Arquivos carregados " ANSI_CINZA "(Versao A: %d linhas, Versao B: %d linhas)\n" ANSI_RESET, m, n);
     } else {
-        printf(ANSI_VERMELHO "Opcao invalida.\n" ANSI_RESET);
+        printf(ANSI_VERMELHO "  Opcao invalida.\n" ANSI_RESET);
         return;
     }
 
     int ver_matriz = 1;
-    printf("\nDeseja exibir a matriz DP? (1-Sim / 0-Nao): ");
+    printf("\n  Exibir matriz DP? " ANSI_CINZA "(1-Sim / 0-Nao)" ANSI_RESET ": ");
     if (scanf("%d", &ver_matriz) != 1) {
         ver_matriz = 1;
     }
     limpar_buffer();
 
+    printf("\n");
     executar_diff(linhasA, m, linhasB, n, ver_matriz);
 
     liberar_linhas(linhasA, m);
@@ -158,15 +156,17 @@ void fluxo_diff(void) {
 void fluxo_pipeline(void) {
     int opcao = 0;
 
-    printf("\n" ANSI_CIANO ANSI_NEGRITO "--- AGENDAMENTO CI/CD (GULOSO) ---" ANSI_RESET "\n");
-    printf("1. Escrever no terminal\n");
-    printf("2. Carregar arquivo existente (.txt)\n");
-    printf("0. Voltar ao menu principal\n");
-    printf("Escolha uma opcao: ");
+    printf("\n  " ANSI_ROSA_FORTE ANSI_NEGRITO "AGENDAMENTO CI/CD (GULOSO)" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  " ANSI_ROSA "[1]" ANSI_RESET " Escrever no terminal\n");
+    printf("  " ANSI_ROSA "[2]" ANSI_RESET " Carregar arquivo existente\n");
+    printf("  " ANSI_CINZA "[0]" ANSI_RESET " Voltar ao menu principal\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  Opcao > ");
 
     if (scanf("%d", &opcao) != 1) {
         limpar_buffer();
-        printf(ANSI_VERMELHO "Opcao invalida!\n" ANSI_RESET);
+        printf(ANSI_VERMELHO "  Opcao invalida!\n" ANSI_RESET);
         return;
     }
     limpar_buffer();
@@ -177,10 +177,10 @@ void fluxo_pipeline(void) {
     int total = 0;
 
     if (opcao == 1) {
-        printf("Quantos pipelines deseja cadastrar? ");
+        printf("\n  Quantos pipelines deseja cadastrar? ");
         if (scanf("%d", &total) != 1 || total <= 0) {
             limpar_buffer();
-            printf("Quantidade invalida.\n");
+            printf(ANSI_VERMELHO "  Quantidade invalida.\n" ANSI_RESET);
             return;
         }
         limpar_buffer();
@@ -188,19 +188,19 @@ void fluxo_pipeline(void) {
         pipelines = (Pipeline *)malloc(total * sizeof(Pipeline));
         for (int i = 0; i < total; i++) {
             pipelines[i].id = i + 1;
-            printf("\n--- Pipeline #%d ---\n", i + 1);
-            printf("Nome do desenvolvedor / servico: ");
+            printf("\n  " ANSI_ROSA_CLARO "Pipeline #%d" ANSI_RESET "\n", i + 1);
+            printf("  Nome do desenvolvedor / servico: ");
             if (!fgets(pipelines[i].dev, sizeof(pipelines[i].dev), stdin)) {
                 strcpy(pipelines[i].dev, "Dev");
             }
             pipelines[i].dev[strcspn(pipelines[i].dev, "\r\n")] = '\0';
 
             char str_ini[10], str_fim[10];
-            printf("Horario de inicio (HH:MM): ");
+            printf("  Horario de inicio (HH:MM): ");
             if (!fgets(str_ini, sizeof(str_ini), stdin)) strcpy(str_ini, "08:00");
             str_ini[strcspn(str_ini, "\r\n")] = '\0';
 
-            printf("Horario de termino (HH:MM): ");
+            printf("  Horario de termino (HH:MM): ");
             if (!fgets(str_fim, sizeof(str_fim), stdin)) strcpy(str_fim, "09:00");
             str_fim[strcspn(str_fim, "\r\n")] = '\0';
 
@@ -208,38 +208,39 @@ void fluxo_pipeline(void) {
             pipelines[i].fim = hhmm_para_minutos(str_fim);
 
             if (pipelines[i].fim <= pipelines[i].inicio) {
-                printf(ANSI_AMARELO "Aviso: Ajustando horario de fim para inicio + 30 min.\n" ANSI_RESET);
+                printf(ANSI_ROSA_CLARO "  Aviso: Ajustando horario de fim para inicio + 30 min.\n" ANSI_RESET);
                 pipelines[i].fim = pipelines[i].inicio + 30;
             }
         }
     } else if (opcao == 2) {
         char caminho[260];
-        printf("Caminho do arquivo de pipelines [Enter = exemplos/pipelines.txt]: ");
+        printf("\n  Arquivo de pipelines " ANSI_CINZA "[Enter = exemplos/pipelines.txt]" ANSI_RESET ": ");
         if (!fgets(caminho, sizeof(caminho), stdin)) return;
         caminho[strcspn(caminho, "\r\n")] = '\0';
         if (strlen(caminho) == 0) strcpy(caminho, "exemplos/pipelines.txt");
 
         pipelines = carregar_pipelines_de_arquivo(caminho, &total);
         if (!pipelines || total == 0) {
-            printf(ANSI_VERMELHO "Erro: Nao foi possivel abrir o arquivo '%s' ou o formato esta incorreto.\n" ANSI_RESET, caminho);
-            printf("Verifique se o arquivo existe e segue o formato: id;nome_dev;HH:MM;HH:MM\n");
+            printf(ANSI_VERMELHO "\n  Erro: Nao foi possivel abrir '%s' ou formato incorreto.\n" ANSI_RESET, caminho);
+            printf(ANSI_CINZA "  Formato esperado: id;nome_dev;HH:MM;HH:MM\n" ANSI_RESET);
             if (pipelines) free(pipelines);
             pausar();
             return;
         }
-        printf(ANSI_VERDE "[OK] Arquivo carregado com sucesso (%d pipelines encontrados)!\n" ANSI_RESET, total);
+        printf(ANSI_ROSA "\n  [OK] Arquivo carregado " ANSI_CINZA "(%d pipelines encontrados)\n" ANSI_RESET, total);
     } else {
-        printf(ANSI_VERMELHO "Opcao invalida.\n" ANSI_RESET);
+        printf(ANSI_VERMELHO "  Opcao invalida.\n" ANSI_RESET);
         return;
     }
 
     int detalhado = 1;
-    printf("\nDeseja exibir o passo a passo da escolha gulosa? (1-Sim / 0-Nao): ");
+    printf("\n  Exibir passo a passo da escolha gulosa? " ANSI_CINZA "(1-Sim / 0-Nao)" ANSI_RESET ": ");
     if (scanf("%d", &detalhado) != 1) {
         detalhado = 1;
     }
     limpar_buffer();
 
+    printf("\n");
     executar_agendamento(pipelines, total, detalhado);
     free(pipelines);
     pausar();
@@ -249,20 +250,19 @@ void menu_principal(void) {
     int opcao = -1;
 
     do {
-        printf("\n========================================================================\n");
-        printf("     SISTEMA DE CONTROLE DE VERSAO & CI/CD - BACKEND ENGINE             \n");
-        printf("========================================================================\n");
-        printf("1. Diff de Codigo (Programacao Dinamica - LCS)\n");
-        printf("2. Agendamento CI/CD (Algoritmo Guloso)\n");
-        printf("0. Sair\n");
-        printf("------------------------------------------------------------------------\n");
-        printf("Selecione uma opcao: ");
+        printf("\n  " ANSI_ROSA_FORTE ANSI_NEGRITO "SISTEMA DE CONTROLE DE VERSAO & CI/CD" ANSI_RESET "\n");
+        printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+        printf("  " ANSI_ROSA "[1]" ANSI_RESET " Diff de Codigo " ANSI_CINZA "(Programacao Dinamica - LCS)" ANSI_RESET "\n");
+        printf("  " ANSI_ROSA "[2]" ANSI_RESET " Agendamento CI/CD " ANSI_CINZA "(Algoritmo Guloso)" ANSI_RESET "\n");
+        printf("  " ANSI_CINZA "[0]" ANSI_RESET " Sair\n");
+        printf("  " ANSI_CINZA "──────────────────────────────────────────────────" ANSI_RESET "\n");
+        printf("  Opcao > ");
 
         int res = scanf("%d", &opcao);
         if (res == EOF) break;
         if (res != 1) {
             limpar_buffer();
-            printf(ANSI_VERMELHO "Opcao invalida! Digite um numero.\n" ANSI_RESET);
+            printf(ANSI_VERMELHO "  Opcao invalida! Digite um numero.\n" ANSI_RESET);
             opcao = -1;
             continue;
         }
@@ -276,10 +276,10 @@ void menu_principal(void) {
                 fluxo_pipeline();
                 break;
             case 0:
-                printf("\n" ANSI_VERDE "Programa encerrado com sucesso.\n" ANSI_RESET);
+                printf("\n  " ANSI_ROSA "Programa encerrado com sucesso.\n\n" ANSI_RESET);
                 break;
             default:
-                printf(ANSI_VERMELHO "Opcao invalida.\n" ANSI_RESET);
+                printf(ANSI_VERMELHO "  Opcao invalida.\n" ANSI_RESET);
                 break;
         }
     } while (opcao != 0);

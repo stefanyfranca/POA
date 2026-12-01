@@ -1,12 +1,5 @@
 #include "../include/pipeline.h"
-
-#define ANSI_VERMELHO "\033[31m"
-#define ANSI_VERDE    "\033[32m"
-#define ANSI_CIANO    "\033[36m"
-#define ANSI_AMARELO  "\033[33m"
-#define ANSI_AZUL     "\033[34m"
-#define ANSI_RESET    "\033[0m"
-#define ANSI_NEGRITO  "\033[1m"
+#include "../include/cores.h"
 
 void minutos_para_hhmm(int minutos, char *buffer, size_t tamanho) {
     if (!buffer || tamanho < 6) return;
@@ -56,24 +49,25 @@ int agendar_pipelines(Pipeline *pipelines, int total, Pipeline *selecionados, in
 }
 
 void exibir_tabela_pipelines(const char *titulo, const Pipeline *lista, int total) {
-    printf(ANSI_CIANO ANSI_NEGRITO "%s" ANSI_RESET " (Total: %d):\n", titulo, total);
-    printf("+-----+--------------------------------+---------+---------+----------+\n");
-    printf("| ID  | Desenvolvedor Responsavel      | Inicio  | Fim     | Duracao  |\n");
-    printf("+-----+--------------------------------+---------+---------+----------+\n");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "%s" ANSI_RESET ANSI_CINZA " (%d)" ANSI_RESET "\n", titulo, total);
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "ID   Desenvolvedor                    Inicio    Fim     Duracao" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
 
     for (int i = 0; i < total; i++) {
         char str_ini[6], str_fim[6];
         minutos_para_hhmm(lista[i].inicio, str_ini, sizeof(str_ini));
         minutos_para_hhmm(lista[i].fim, str_fim, sizeof(str_fim));
 
-        printf("| %-3d | %-30s |  %s  |  %s  |  %3d min |\n",
+        printf("  " ANSI_CINZA "%02d" ANSI_RESET "   %-30s   %s     %s   %3d min\n",
                lista[i].id, lista[i].dev, str_ini, str_fim, lista[i].fim - lista[i].inicio);
     }
-    printf("+-----+--------------------------------+---------+---------+----------+\n\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n\n");
 }
 
 void exibir_passo_a_passo_guloso(const Pipeline *ordenados, int total, const int *decisoes) {
-    printf(ANSI_AZUL ANSI_NEGRITO "=== ESCOLHA GULOSA PASSO A PASSO ===" ANSI_RESET "\n");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "ESCOLHA GULOSA PASSO A PASSO" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
 
     int ultimo_fim = 0;
     for (int i = 0; i < total; i++) {
@@ -82,31 +76,30 @@ void exibir_passo_a_passo_guloso(const Pipeline *ordenados, int total, const int
         minutos_para_hhmm(ordenados[i].fim, str_fim, sizeof(str_fim));
 
         if (i == 0) {
-            printf("[P%02d] %s (%s-%s) -> " ANSI_VERDE "ACEITO" ANSI_RESET " (Termina mais cedo)\n",
+            printf("  " ANSI_CINZA "[P%02d]" ANSI_RESET " %-28s " ANSI_CINZA "%s-%s  ->  " ANSI_ROSA ANSI_NEGRITO "ACEITO   " ANSI_RESET ANSI_CINZA "  (termina mais cedo)" ANSI_RESET "\n",
                    ordenados[i].id, ordenados[i].dev, str_ini, str_fim);
             ultimo_fim = ordenados[i].fim;
         } else {
             char str_ultimo[6];
             minutos_para_hhmm(ultimo_fim, str_ultimo, sizeof(str_ultimo));
             if (decisoes[i] == 1) {
-                printf("[P%02d] %s (%s-%s) -> " ANSI_VERDE "ACEITO" ANSI_RESET " (Inicio %s >= Ultimo Fim %s)\n",
+                printf("  " ANSI_CINZA "[P%02d]" ANSI_RESET " %-28s " ANSI_CINZA "%s-%s  ->  " ANSI_ROSA ANSI_NEGRITO "ACEITO   " ANSI_RESET ANSI_CINZA "  (%s >= %s)" ANSI_RESET "\n",
                        ordenados[i].id, ordenados[i].dev, str_ini, str_fim, str_ini, str_ultimo);
                 ultimo_fim = ordenados[i].fim;
             } else {
-                printf("[P%02d] %s (%s-%s) -> " ANSI_VERMELHO "REJEITADO" ANSI_RESET " (Inicio %s < Runner Ocupado ate %s)\n",
+                printf("  " ANSI_CINZA "[P%02d]" ANSI_RESET " %-28s " ANSI_CINZA "%s-%s  ->  " ANSI_VERMELHO "REJEITADO" ANSI_RESET ANSI_CINZA "  (%s < %s)" ANSI_RESET "\n",
                        ordenados[i].id, ordenados[i].dev, str_ini, str_fim, str_ini, str_ultimo);
             }
         }
     }
-    printf("\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n\n");
 }
 
 void exibir_cronograma_final(const Pipeline *selecionados, int total_selecionados) {
-    printf(ANSI_VERDE ANSI_NEGRITO "=== CRONOGRAMA FINAL NO RUNNER ===" ANSI_RESET "\n");
-    printf("Total agendado sem conflito: " ANSI_AMARELO "%d" ANSI_RESET "\n", total_selecionados);
-    printf("+-----+--------------------------------+---------+---------+----------+\n");
-    printf("| ID  | Desenvolvedor Responsavel      | Inicio  | Fim     | Duracao  |\n");
-    printf("+-----+--------------------------------+---------+---------+----------+\n");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "CRONOGRAMA FINAL NO RUNNER" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "ID   Desenvolvedor                    Inicio    Fim     Duracao" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
 
     int total_min = 0;
     for (int i = 0; i < total_selecionados; i++) {
@@ -115,16 +108,18 @@ void exibir_cronograma_final(const Pipeline *selecionados, int total_selecionado
         minutos_para_hhmm(selecionados[i].fim, str_fim, sizeof(str_fim));
         total_min += (selecionados[i].fim - selecionados[i].inicio);
 
-        printf("| %-3d | %-30s |  %s  |  %s  |  %3d min |\n",
+        printf("  " ANSI_ROSA "%02d" ANSI_RESET "   %-30s   %s     %s   %3d min\n",
                selecionados[i].id, selecionados[i].dev, str_ini, str_fim, selecionados[i].fim - selecionados[i].inicio);
     }
-    printf("+-----+--------------------------------+---------+---------+----------+\n");
-    printf("Tempo total de utilizacao: %dh%02dmin\n\n", total_min / 60, total_min % 60);
+    printf("  " ANSI_CINZA "──────────────────────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  Agendados: " ANSI_ROSA_CLARO ANSI_NEGRITO "%d" ANSI_RESET ANSI_CINZA "  ·  " ANSI_RESET
+           "Tempo total: " ANSI_ROSA_CLARO ANSI_NEGRITO "%dh%02dmin" ANSI_RESET "\n\n",
+           total_selecionados, total_min / 60, total_min % 60);
 }
 
 void executar_agendamento(Pipeline *lista_original, int total, int modo_detalhado) {
     if (total <= 0) {
-        printf("Nenhum pipeline para agendar.\n");
+        printf("  Nenhum pipeline para agendar.\n");
         return;
     }
 
@@ -139,12 +134,12 @@ void executar_agendamento(Pipeline *lista_original, int total, int modo_detalhad
 
     memcpy(copia, lista_original, total * sizeof(Pipeline));
 
-    exibir_tabela_pipelines(">>> Pipelines Recebidos", copia, total);
+    exibir_tabela_pipelines("Pipelines Recebidos", copia, total);
 
     int total_selecionados = agendar_pipelines(copia, total, selecionados, decisoes);
 
     if (modo_detalhado) {
-        exibir_tabela_pipelines(">>> Ordenados por Horario de Fim (qsort)", copia, total);
+        exibir_tabela_pipelines("Ordenados por Horario de Fim", copia, total);
         exibir_passo_a_passo_guloso(copia, total, decisoes);
     }
 

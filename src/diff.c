@@ -1,11 +1,5 @@
 #include "../include/diff.h"
-
-#define ANSI_VERMELHO "\033[31m"
-#define ANSI_VERDE    "\033[32m"
-#define ANSI_CIANO    "\033[36m"
-#define ANSI_AMARELO  "\033[33m"
-#define ANSI_RESET    "\033[0m"
-#define ANSI_NEGRITO  "\033[1m"
+#include "../include/cores.h"
 
 int** alocar_dp(int m, int n) {
     int **dp = (int **)malloc((m + 1) * sizeof(int *));
@@ -45,63 +39,64 @@ void calcular_lcs(char **linhasA, int m, char **linhasB, int n, int **dp) {
 }
 
 void exibir_matriz_dp(int **dp, int m, int n, char **linhasA, char **linhasB) {
-    printf("\n" ANSI_CIANO ANSI_NEGRITO "=== MATRIZ DP (LCS) ===" ANSI_RESET "\n");
-    printf("           j:    0  ");
-    for (int j = 1; j <= n; j++) printf("    %2d", j);
-    printf("\n               [e]  ");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "MATRIZ DP (LCS)" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "        j: ");
+    for (int j = 0; j <= n; j++) printf("%6d", j);
+    printf("\n             ");
+    printf("   [e]");
     for (int j = 1; j <= n; j++) printf("  [B%d]", j);
-    printf("\n        ------------------------------------------------------------\n");
+    printf("\n  ────────────────────────────────────────────────────────────" ANSI_RESET "\n");
 
     for (int i = 0; i <= m; i++) {
-        if (i == 0) printf(" i:0 [ e] | ");
-        else printf(" i:%d [A%d] | ", i, i);
+        if (i == 0) printf("  " ANSI_CINZA "i:0 [ e] │ " ANSI_RESET);
+        else printf("  " ANSI_CINZA "i:%d [A%d] │ " ANSI_RESET, i, i);
 
         for (int j = 0; j <= n; j++) {
             if (i > 0 && j > 0 && dp[i][j] > dp[i - 1][j] && dp[i][j] > dp[i][j - 1] && strcmp(linhasA[i - 1], linhasB[j - 1]) == 0) {
-                printf(ANSI_VERDE "%5d*" ANSI_RESET, dp[i][j]);
+                printf(ANSI_ROSA ANSI_NEGRITO "%5d*" ANSI_RESET, dp[i][j]);
             } else {
                 printf("%6d", dp[i][j]);
             }
         }
         printf("\n");
     }
-    printf("        ------------------------------------------------------------\n");
-    printf("Comprimento da LCS: " ANSI_AMARELO "%d" ANSI_RESET "\n\n", dp[m][n]);
+    printf("  " ANSI_CINZA "────────────────────────────────────────────────────────────" ANSI_RESET "\n");
+    printf("  Comprimento da LCS: " ANSI_ROSA_CLARO ANSI_NEGRITO "%d" ANSI_RESET "\n\n", dp[m][n]);
 }
 
 static void backtrack_diff(int **dp, char **linhasA, int i, char **linhasB, int j) {
     if (i > 0 && j > 0 && strcmp(linhasA[i - 1], linhasB[j - 1]) == 0) {
         backtrack_diff(dp, linhasA, i - 1, linhasB, j - 1);
-        printf("  %s\n", linhasA[i - 1]);
+        printf("    %s\n", linhasA[i - 1]);
     } else if (j > 0 && (i == 0 || dp[i][j - 1] >= dp[i - 1][j])) {
         backtrack_diff(dp, linhasA, i, linhasB, j - 1);
-        printf(ANSI_VERDE "+ %s" ANSI_RESET "\n", linhasB[j - 1]);
+        printf("  " ANSI_ROSA "+ %s" ANSI_RESET "\n", linhasB[j - 1]);
     } else if (i > 0 && (j == 0 || dp[i][j - 1] < dp[i - 1][j])) {
         backtrack_diff(dp, linhasA, i - 1, linhasB, j);
-        printf(ANSI_VERMELHO "- %s" ANSI_RESET "\n", linhasA[i - 1]);
+        printf("  " ANSI_VERMELHO "- %s" ANSI_RESET "\n", linhasA[i - 1]);
     }
 }
 
 void reconstruir_diff(int **dp, char **linhasA, int m, char **linhasB, int n) {
-    printf(ANSI_CIANO ANSI_NEGRITO "=== RESULTADO DO DIFF ===" ANSI_RESET "\n");
-    printf("Legenda: '  ' mantida | " ANSI_VERMELHO "'- ' removida" ANSI_RESET " | " ANSI_VERDE "'+ ' adicionada" ANSI_RESET "\n");
-    printf("------------------------------------------------------------\n");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "RESULTADO DO DIFF" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "Legenda: mantida  ·  " ANSI_VERMELHO "- removida" ANSI_CINZA "  ·  " ANSI_ROSA "+ adicionada" ANSI_RESET "\n");
+    printf("  " ANSI_CINZA "────────────────────────────────────────────────────────────" ANSI_RESET "\n");
     backtrack_diff(dp, linhasA, m, linhasB, n);
-    printf("------------------------------------------------------------\n");
+    printf("  " ANSI_CINZA "────────────────────────────────────────────────────────────" ANSI_RESET "\n");
 }
 
 void exibir_arquivo(const char *titulo, char **linhas, int total_linhas) {
-    printf(ANSI_NEGRITO "%s" ANSI_RESET " (%d linhas):\n", titulo, total_linhas);
-    printf("------------------------------------------------------------\n");
+    printf("  " ANSI_ROSA_FORTE ANSI_NEGRITO "%s" ANSI_RESET ANSI_CINZA " (%d linhas)" ANSI_RESET "\n", titulo, total_linhas);
+    printf("  " ANSI_CINZA "────────────────────────────────────────────────────────────" ANSI_RESET "\n");
     for (int i = 0; i < total_linhas; i++) {
-        printf("%3d | %s\n", i + 1, linhas[i]);
+        printf("  " ANSI_CINZA "%3d │ " ANSI_RESET "%s\n", i + 1, linhas[i]);
     }
-    printf("------------------------------------------------------------\n\n");
+    printf("  " ANSI_CINZA "────────────────────────────────────────────────────────────" ANSI_RESET "\n\n");
 }
 
 void executar_diff(char **linhasA, int m, char **linhasB, int n, int exibir_dp_flag) {
-    exibir_arquivo(">>> Versao A", linhasA, m);
-    exibir_arquivo(">>> Versao B", linhasB, n);
+    exibir_arquivo("Versao A", linhasA, m);
+    exibir_arquivo("Versao B", linhasB, n);
 
     int **dp = alocar_dp(m, n);
     calcular_lcs(linhasA, m, linhasB, n, dp);
